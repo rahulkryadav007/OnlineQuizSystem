@@ -1,480 +1,188 @@
-# 🎯 Online Quiz System - Spring Boot REST API
+# 🎯 Online Quiz System
 
-A beginner-friendly **Online Quiz System** built with Java, Spring Boot, MySQL, and JWT Authentication.
-Perfect for a **fresher portfolio project**.
+A **Spring Boot REST API** for conducting online quizzes with JWT authentication, role-based authorization, question management, quiz sessions, automatic scoring, and result history.
 
----
+Built as a **Java Backend / Spring Boot portfolio project** demonstrating secure REST API development and layered backend architecture.
 
-## 📁 Project Structure
+## ✨ Features
 
-```
-online-quiz-system/
-├── src/main/java/com/quizsystem/
-│   ├── OnlineQuizSystemApplication.java   ← Main entry point
-│   │
-│   ├── model/                             ← Database entity classes
-│   │   ├── User.java
-│   │   ├── Question.java
-│   │   ├── QuizAttempt.java
-│   │   └── Result.java
-│   │
-│   ├── dto/                               ← Data Transfer Objects
-│   │   ├── RegisterRequest.java
-│   │   ├── LoginRequest.java
-│   │   ├── AuthResponse.java
-│   │   ├── QuestionRequest.java
-│   │   ├── QuestionResponse.java
-│   │   ├── QuizAnswerRequest.java
-│   │   ├── QuizSubmitRequest.java
-│   │   └── ResultResponse.java
-│   │
-│   ├── repository/                        ← Database access layer
-│   │   ├── UserRepository.java
-│   │   ├── QuestionRepository.java
-│   │   ├── QuizAttemptRepository.java
-│   │   └── ResultRepository.java
-│   │
-│   ├── service/                           ← Business logic
-│   │   ├── AuthService.java
-│   │   ├── QuestionService.java
-│   │   └── QuizService.java
-│   │
-│   ├── controller/                        ← REST API endpoints
-│   │   ├── AuthController.java
-│   │   ├── AdminController.java
-│   │   └── QuizController.java
-│   │
-│   ├── security/                          ← JWT security setup
-│   │   ├── JwtUtil.java
-│   │   ├── JwtAuthenticationFilter.java
-│   │   └── CustomUserDetailsService.java
-│   │
-│   ├── config/
-│   │   └── SecurityConfig.java            ← Spring Security config
-│   │
-│   └── exception/                         ← Error handling
-│       ├── GlobalExceptionHandler.java
-│       ├── ResourceNotFoundException.java
-│       └── BadRequestException.java
-│
-├── src/main/resources/
-│   └── application.properties             ← App configuration
-│
-├── database-schema.sql                    ← MySQL database schema
-└── pom.xml                                ← Maven dependencies
+- User registration and login
+- JWT-based authentication
+- Role-based access control (`USER` / `ADMIN`)
+- Admin CRUD for quiz questions
+- Quiz session tracking
+- Category-based question retrieval
+- Automatic score calculation and pass/fail evaluation
+- Personal quiz result history
+- DTO-based API contracts
+- Input validation and global exception handling
+- Correct answers protected from normal quiz responses
+- Duplicate answer prevention
+
+## 🏗️ Architecture
+
+```text
+Client / Postman
+       ↓
+REST Controllers
+       ↓
+Service Layer
+       ↓
+Repository Layer
+       ↓
+MySQL
+
+Security:
+Request → JWT Filter → Spring Security → Controller
 ```
 
----
+## 🧰 Tech Stack
 
-## 🛠️ Tech Stack
+| Technology | Purpose |
+|---|---|
+| Java 17 | Backend development |
+| Spring Boot 3.2.0 | REST API framework |
+| Spring Security | Authentication & authorization |
+| JWT (jjwt 0.11.5) | Token-based authentication |
+| Spring Data JPA | Persistence / ORM |
+| Hibernate | Object-relational mapping |
+| MySQL 8.x | Relational database |
+| Maven | Build & dependency management |
+| Lombok | Boilerplate reduction |
+| Postman | API testing |
 
-| Technology | Version | Purpose |
-|------------|---------|---------|
-| Java | 17 | Programming Language |
-| Spring Boot | 3.2.0 | Framework |
-| Spring Security | Included | Authentication |
-| Spring Data JPA | Included | Database ORM |
-| MySQL | 8.x | Database |
-| JWT (jjwt) | 0.11.5 | Token-based Auth |
-| Lombok | Latest | Reduce boilerplate |
-| Maven | 3.x | Build Tool |
+## 📂 Project Structure
 
----
+```text
+src/main/java/com/quizsystem/
+├── controller/      # REST endpoints
+├── service/         # Business logic
+├── repository/      # Database access
+├── model/           # Entity classes
+├── dto/             # Request/response objects
+├── security/        # JWT authentication
+├── config/          # Security configuration
+└── exception/       # Global error handling
+```
 
-## ⚙️ Setup Instructions
+## 🔐 Authentication Flow
 
-### Step 1: Prerequisites
-- Install **Java 17** (or higher)
-- Install **MySQL 8.x**
-- Install **Maven**
-- Install **Postman** (for testing)
+1. Register or log in.
+2. Server validates credentials and returns a JWT.
+3. Send the token with protected requests:
 
-### Step 2: Database Setup
+```text
+Authorization: Bearer <JWT_TOKEN>
+```
+
+4. Spring Security validates the token.
+5. Admin endpoints additionally require the `ADMIN` role.
+
+## 🔌 API Reference
+
+### Authentication
+
+| Method | Endpoint | Access |
+|---|---|---|
+| `POST` | `/api/auth/register` | Public |
+| `POST` | `/api/auth/login` | Public |
+
+### Quiz
+
+| Method | Endpoint | Access |
+|---|---|---|
+| `GET` | `/api/quiz/start` | Authenticated |
+| `GET` | `/api/quiz/questions` | Authenticated |
+| `GET` | `/api/quiz/questions/category/{name}` | Authenticated |
+| `POST` | `/api/quiz/submit` | Authenticated |
+| `GET` | `/api/quiz/result/{sessionId}` | Authenticated |
+| `GET` | `/api/quiz/my-results` | Authenticated |
+
+### Administration
+
+| Method | Endpoint | Access |
+|---|---|---|
+| `POST` | `/api/admin/questions` | ADMIN |
+| `GET` | `/api/admin/questions` | ADMIN |
+| `PUT` | `/api/admin/questions/{id}` | ADMIN |
+| `DELETE` | `/api/admin/questions/{id}` | ADMIN |
+
+## 📊 Scoring
+
+```text
+score = (correctAnswers / totalQuestions) × 100
+```
+
+A score of **60% or higher** is considered a pass according to the current application behavior.
+
+## 🚀 Run Locally
+
+### Prerequisites
+
+- Java 17+
+- Maven 3+
+- MySQL 8+
+- Postman (recommended)
+
+### Setup
+
+```bash
+git clone https://github.com/rahulkryadav007/OnlineQuizSystem.git
+cd OnlineQuizSystem
+```
+
+Create the database:
+
 ```sql
--- Option 1: Run the schema file
-mysql -u root -p < database-schema.sql
-
--- Option 2: Let Spring Boot auto-create tables
--- Just create the database:
 CREATE DATABASE quiz_system;
 ```
 
-### Step 3: Configure application.properties
+Configure `src/main/resources/application.properties`:
+
 ```properties
 spring.datasource.url=jdbc:mysql://localhost:3306/quiz_system
 spring.datasource.username=root
 spring.datasource.password=YOUR_MYSQL_PASSWORD
 ```
 
-### Step 4: Run the Application
+Start the application:
+
 ```bash
-# Using Maven
 mvn spring-boot:run
-
-# OR build and run JAR
-mvn clean package
-java -jar target/online-quiz-system-0.0.1-SNAPSHOT.jar
 ```
 
-The server starts at: **http://localhost:8080**
+The API runs at `http://localhost:8080`.
 
----
+> Never commit real database passwords, JWT secrets, or other credentials.
 
-## 🔐 How JWT Authentication Works
+## 🧪 Suggested API Test Flow
 
-```
-1. User registers or logs in
-2. Server validates credentials
-3. Server generates a JWT token
-4. Client stores the token
-5. Client sends token in every request:
-   Header: Authorization: Bearer <token>
-6. Server validates token on each request
+```text
+Register → Login → Copy JWT → Start Quiz → Get Questions
+→ Submit Answers → View Result
 ```
 
----
+Admin flow:
 
-## 📋 API Endpoints
-
-### Authentication (Public - No token needed)
-
-| Method | URL | Description |
-|--------|-----|-------------|
-| POST | `/api/auth/register` | Register a new user |
-| POST | `/api/auth/login` | Login and get JWT token |
-
-### Quiz (Requires JWT token)
-
-| Method | URL | Description |
-|--------|-----|-------------|
-| GET | `/api/quiz/start` | Get a new session ID |
-| GET | `/api/quiz/questions` | Get all questions |
-| GET | `/api/quiz/questions/category/{name}` | Get questions by category |
-| POST | `/api/quiz/submit` | Submit answers and get score |
-| GET | `/api/quiz/result/{sessionId}` | Get result by session |
-| GET | `/api/quiz/my-results` | Get all my results |
-
-### Admin (Requires JWT token + ADMIN role)
-
-| Method | URL | Description |
-|--------|-----|-------------|
-| POST | `/api/admin/questions` | Add a new question |
-| GET | `/api/admin/questions` | Get all questions with answers |
-| PUT | `/api/admin/questions/{id}` | Update a question |
-| DELETE | `/api/admin/questions/{id}` | Delete a question |
-
----
-
-## 🧪 Postman API Examples
-
-### 1. Register a New User
-
-**POST** `http://localhost:8080/api/auth/register`
-
-Headers:
-```
-Content-Type: application/json
+```text
+Admin Login → Copy JWT → Create / Update / Delete Questions
 ```
 
-Body:
-```json
-{
-    "firstName": "John",
-    "lastName": "Doe",
-    "email": "john@example.com",
-    "password": "password123"
-}
-```
+## 🎓 What This Project Demonstrates
 
-Response (201 Created):
-```json
-{
-    "token": "eyJhbGciOiJIUzI1NiJ9...",
-    "email": "john@example.com",
-    "firstName": "John",
-    "role": "USER"
-}
-```
+- RESTful API design with Spring Boot
+- JWT authentication and Spring Security
+- Role-based authorization
+- Layered backend architecture
+- DTO pattern and clean API contracts
+- Spring Data JPA / Hibernate
+- MySQL integration
+- Validation and global exception handling
+- Quiz-session and result management
 
----
+## 👨‍💻 Author
 
-### 2. Login
+**Rahul Kumar Yadav**  
+Java Backend Developer | Spring Boot | Python | IT Trainer
 
-**POST** `http://localhost:8080/api/auth/login`
-
-Body:
-```json
-{
-    "email": "john@example.com",
-    "password": "password123"
-}
-```
-
-Response (200 OK):
-```json
-{
-    "token": "eyJhbGciOiJIUzI1NiJ9...",
-    "email": "john@example.com",
-    "firstName": "John",
-    "role": "USER"
-}
-```
-
-> **⚠️ Copy the token!** You'll need it for all other requests.
-
----
-
-### 3. Login as Admin (Sample Data)
-
-**POST** `http://localhost:8080/api/auth/login`
-
-Body:
-```json
-{
-    "email": "admin@quiz.com",
-    "password": "admin123"
-}
-```
-
----
-
-### 4. Add a Question (Admin Only)
-
-**POST** `http://localhost:8080/api/admin/questions`
-
-Headers:
-```
-Content-Type: application/json
-Authorization: Bearer <YOUR_ADMIN_TOKEN>
-```
-
-Body:
-```json
-{
-    "questionText": "What does OOP stand for?",
-    "optionA": "Object Oriented Programming",
-    "optionB": "Object Ordered Processing",
-    "optionC": "Open Oriented Protocol",
-    "optionD": "Outer Object Processing",
-    "correctAnswer": "A",
-    "category": "Java",
-    "difficulty": "EASY"
-}
-```
-
-Response (201 Created):
-```json
-{
-    "id": 11,
-    "questionText": "What does OOP stand for?",
-    "optionA": "Object Oriented Programming",
-    "optionB": "Object Ordered Processing",
-    "optionC": "Open Oriented Protocol",
-    "optionD": "Outer Object Processing",
-    "category": "Java",
-    "difficulty": "EASY"
-}
-```
-
----
-
-### 5. Get All Questions (User)
-
-**GET** `http://localhost:8080/api/quiz/questions`
-
-Headers:
-```
-Authorization: Bearer <YOUR_TOKEN>
-```
-
-Response (200 OK):
-```json
-[
-    {
-        "id": 1,
-        "questionText": "What is the default value of an int in Java?",
-        "optionA": "0",
-        "optionB": "null",
-        "optionC": "-1",
-        "optionD": "1",
-        "category": "Java",
-        "difficulty": "EASY"
-    }
-]
-```
-
-> Notice: `correctAnswer` is **NOT** included in this response!
-
----
-
-### 6. Start a Quiz
-
-**GET** `http://localhost:8080/api/quiz/start`
-
-Headers:
-```
-Authorization: Bearer <YOUR_TOKEN>
-```
-
-Response:
-```json
-{
-    "sessionId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-    "message": "Quiz started! Use this sessionId when submitting your answers."
-}
-```
-
----
-
-### 7. Submit Quiz Answers
-
-**POST** `http://localhost:8080/api/quiz/submit`
-
-Headers:
-```
-Content-Type: application/json
-Authorization: Bearer <YOUR_TOKEN>
-```
-
-Body:
-```json
-{
-    "sessionId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-    "answers": [
-        {
-            "questionId": 1,
-            "selectedAnswer": "A",
-            "sessionId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-        },
-        {
-            "questionId": 2,
-            "selectedAnswer": "C",
-            "sessionId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-        },
-        {
-            "questionId": 3,
-            "selectedAnswer": "C",
-            "sessionId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-        }
-    ]
-}
-```
-
-Response (200 OK):
-```json
-{
-    "id": 1,
-    "sessionId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-    "totalQuestions": 3,
-    "correctAnswers": 3,
-    "wrongAnswers": 0,
-    "scorePercentage": 100.0,
-    "passed": true,
-    "message": "🎉 Congratulations! You passed with 100.0%",
-    "completedAt": "2024-01-15T10:30:00"
-}
-```
-
----
-
-### 8. View My Results
-
-**GET** `http://localhost:8080/api/quiz/my-results`
-
-Headers:
-```
-Authorization: Bearer <YOUR_TOKEN>
-```
-
-Response:
-```json
-[
-    {
-        "id": 1,
-        "sessionId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-        "totalQuestions": 3,
-        "correctAnswers": 3,
-        "wrongAnswers": 0,
-        "scorePercentage": 100.0,
-        "passed": true,
-        "message": "🎉 Congratulations! You passed with 100.0%",
-        "completedAt": "2024-01-15T10:30:00"
-    }
-]
-```
-
----
-
-## ❌ Error Response Format
-
-All errors return this consistent format:
-```json
-{
-    "status": 404,
-    "message": "Question not found with id: 99",
-    "timestamp": "2024-01-15T10:30:00"
-}
-```
-
-Validation errors:
-```json
-{
-    "email": "Please enter a valid email address",
-    "password": "Password must be at least 6 characters long"
-}
-```
-
----
-
-## 🔑 Default Admin Account
-
-```
-Email:    admin@quiz.com
-Password: admin123
-Role:     ADMIN
-```
-
-> Change this password in production!
-
----
-
-## 💡 How the Scoring Works
-
-```
-score = (correctAnswers / totalQuestions) * 100
-pass  = score >= 60%
-```
-
-Example:
-- 8 correct out of 10 = **80% score → PASSED** ✅
-- 5 correct out of 10 = **50% score → FAILED** ❌
-
----
-
-## 🚀 Features Summary
-
-✅ User Registration & Login  
-✅ JWT Token Authentication  
-✅ Role-based Access Control (USER / ADMIN)  
-✅ Admin: Add, Update, Delete Questions  
-✅ User: Take Quiz with Session Tracking  
-✅ Auto Score Calculation  
-✅ View Personal Quiz History  
-✅ Input Validation & Error Handling  
-✅ Correct Answers Hidden from Users  
-✅ Duplicate Answer Prevention  
-
----
-
-## 📝 Notes for Resume
-
-This project demonstrates:
-- **Spring Boot** REST API development
-- **JWT Authentication** and authorization
-- **Spring Security** configuration
-- **Spring Data JPA** for database operations
-- **MySQL** database design
-- **RESTful API** design principles
-- **DTO pattern** for clean API contracts
-- **Global Exception Handling**
-- **Role-based Access Control**
+[GitHub](https://github.com/rahulkryadav007)
